@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AEGIS Emergency Response Dashboard</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#14213d;--mut:#5d6779;--line:#e2e6ee;--acc:#c1121f;--blue:#2563eb;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1116;--card:#171b22;--ink:#e8ecf3;--mut:#9aa4b5;--line:#262c36;--acc:#ff5a64;--blue:#6ea0ff}}
+:root[data-theme="dark"]{--bg:#0e1116;--card:#171b22;--ink:#e8ecf3;--mut:#9aa4b5;--line:#262c36;--acc:#ff5a64;--blue:#6ea0ff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:18px;letter-spacing:.5px}.brand span{color:var(--acc)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{padding:6px 14px;border-radius:20px;color:var(--mut);text-decoration:none;font-size:14px}
+nav a.on{background:var(--acc);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:20px}
+h2{margin:0 0 14px;font-size:22px}h3{margin:0 0 8px;font-size:15px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpi small{color:var(--mut)}.kpi b{display:block;font-size:28px}
+.bar{display:grid;grid-template-columns:140px 1fr 32px;align-items:center;gap:8px;font-size:13px;margin:6px 0}
+.bar i{height:10px;border-radius:5px;background:var(--blue);display:block}.bar b{text-align:right}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mut);font-weight:600}
+.bd{padding:2px 8px;border-radius:10px;font-size:12px;color:#fff}.Critical{background:#c1121f}.High{background:#e07a00}.Medium{background:#2563eb}.Low{background:#2a8a55}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.ctl select,.ctl input{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.occ{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0}.occ i{display:block;height:100%;background:var(--acc)}
+.mut{color:var(--mut);font-size:13px}footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
+</style></head><body>
+<header><div class="brand">🚑 AEGIS <span>Dispatch</span></div>
+<nav id="nav"><a href="#overview">Overview</a><a href="#incidents">Incidents</a><a href="#hospitals">Hospitals</a><a href="#fleet">Fleet &amp; Teams</a></nav></header>
+<main id="app"></main>
+<footer>Static snapshot of the seeded AEGISDB data (synthetic, anonymized)</footer>
+<script>
+const D={"types":["Medical Emergency","Road Traffic Accident","Fire","Cardiac Emergency","Trauma","Water Rescue","Hazardous Material","Structural Collapse","Natural Disaster"],"inc":[[1,1,"2026-01-05 08:14","University Road near Hassan Square","High",2,13,111,0,"Moderate"],[2,0,"2026-01-07 21:32","North Nazimabad Block H","High",1,11,106,4,"Serious"],[3,3,"2026-01-10 17:46","Clifton Block 2","Critical",0,10,86,3,"Critical"],[4,2,"2026-01-12 14:22","PECHS Block 6","High",3,12,99,6,"Moderate"],[5,1,"2026-01-15 09:05","Korangi Industrial Area","Critical",2,15,219,0,"Critical"],[6,0,"2026-01-18 23:18","Federal B Area Block 15","Medium",9,13,73,-1,""],[7,4,"2026-01-20 18:55","Saddar near Empress Market","High",2,12,132,0,"Serious"],[8,0,"2026-01-23 07:40","Malir Cantt vicinity","Medium",0,10,90,-1,""],[9,1,"2026-01-25 16:28","Gulistan-e-Jauhar Block 15","High",1,12,127,7,"Moderate"],[10,2,"2026-01-28 03:17","Orangi Town Sector 11","Critical",4,17,207,1,"Serious"],[11,3,"2026-02-02 11:11","DHA Phase 6","Critical",0,10,111,3,"Critical"],[12,6,"2026-02-04 15:36","Shah Faisal Colony industrial road","High",8,17,165,5,"Serious"],[13,1,"2026-02-08 19:44","Nazimabad No. 2","High",2,13,91,-1,""],[14,0,"2026-02-12 06:19","Landhi 6","Medium",9,12,102,-1,""],[15,4,"2026-02-16 20:08","Bahadurabad","High",5,15,148,0,"Serious"],[16,0,"2026-02-20 13:50","Tariq Road","Medium",1,12,82,-1,""],[17,2,"2026-02-24 22:03","Surjani Town","High",4,16,164,1,"Serious"],[18,8,"2026-03-01 05:42","Gulshan-e-Maymar","High",6,16,170,-1,""],[19,5,"2026-03-04 17:28","Kharadar waterfront","Critical",7,13,108,1,"Critical"],[20,7,"2026-03-08 10:21","Lyari","Critical",5,18,227,0,"Critical"],[21,0,"2026-03-11 09:17","Gulshan-e-Iqbal Block 10","Medium",0,10,94,-1,""],[22,1,"2026-03-15 18:31","North Karachi Sector 11-B","High",1,13,111,-1,""],[23,3,"2026-03-19 12:03","DHA Phase 5","Critical",0,11,105,3,"Critical"],[24,2,"2026-03-23 16:42","PECHS Block 2","High",3,14,128,6,"Moderate"],[25,0,"2026-03-27 02:55","Korangi Sector 35-C","Medium",9,12,82,-1,""],[26,1,"2026-04-02 08:49","Shahrah-e-Faisal near Nursery","Critical",2,16,167,0,"Critical"],[27,0,"2026-04-06 20:15","North Nazimabad Block H","High",1,12,106,4,"Serious"],[28,4,"2026-04-11 15:23","Clifton Block 2","Medium",6,13,101,6,"Moderate"],[29,2,"2026-04-16 01:39","PECHS Block 6","Critical",3,16,203,1,"Critical"],[30,6,"2026-04-21 13:12","Korangi Industrial Area","Critical",8,17,195,5,"Critical"],[31,1,"2026-04-25 17:08","Federal B Area Block 15","High",2,13,123,0,"Serious"],[32,0,"2026-05-01 06:27","Saddar","Medium",0,11,99,-1,""],[33,3,"2026-05-05 19:54","Malir Cantt vicinity","Critical",0,12,107,3,"Critical"],[34,1,"2026-05-10 14:33","Gulistan-e-Jauhar Block 15","High",1,13,134,1,"Serious"],[35,2,"2026-05-15 22:12","Orangi Town Sector 11","High",4,16,178,0,"Serious"],[36,4,"2026-05-20 11:48","DHA Phase 6","Medium",2,13,108,-1,""],[37,0,"2026-05-24 03:41","Shah Faisal Colony","High",1,12,94,4,"Serious"],[38,7,"2026-05-29 09:25","Nazimabad No. 2","Critical",5,18,207,1,"Critical"],[39,1,"2026-06-03 18:06","Landhi 6","High",2,13,118,0,"Serious"],[40,0,"2026-06-08 12:19","Bahadurabad","Medium",9,13,103,-1,""],[41,3,"2026-06-12 07:53","Tariq Road","Critical",0,12,113,3,"Critical"],[42,2,"2026-06-17 20:33","Surjani Town","High",3,14,145,-1,""],[43,8,"2026-06-21 16:18","Gulshan-e-Maymar","High",6,17,186,5,"Serious"],[44,5,"2026-06-25 11:07","Kharadar waterfront","High",7,13,104,1,"Critical"],[45,1,"2026-06-29 23:16","Lyari","Critical",2,15,166,0,"Critical"],[46,0,"2026-07-04 10:31","Gulshan-e-Iqbal Block 10","Medium",0,11,101,5,"Moderate"],[47,2,"2026-07-09 18:43","North Karachi Sector 11-B","High",4,16,157,1,"Serious"],[48,3,"2026-07-14 09:12","DHA Phase 5","Critical",0,12,111,3,"Critical"],[49,4,"2026-07-19 14:37","PECHS Block 2","High",2,13,112,0,"Serious"],[50,1,"2026-07-24 20:51","Korangi Sector 35-C","High",1,14,133,1,"Serious"]],"hos":[["Jinnah Postgraduate Medical Centre (JPMC)","Level 1",180,62,11,67.9],["Civil Hospital Karachi","Level 1",150,48,9,64.5],["National Institute of Child Health (NICH)","Level 2",90,31,0,null],["National Institute of Cardiovascular Diseases (NICVD)","Level 1",120,27,6,84.6],["Abbasi Shaheed Hospital","Level 2",110,36,3,49.4],["Indus Hospital & Health Network","Level 2",130,44,4,24.6],["Aga Khan University Hospital","Level 1",140,51,3,18.0],["Liaquat National Hospital","Level 1",125,39,1,21.0]],"teams":[["Alpha Medical","Medical Response","Gulshan-e-Iqbal","Available",2,10,7.4],["Bravo Medical","Medical Response","North Nazimabad","On Duty",2,8,8.6],["Central Trauma","Trauma Response","Saddar","On Duty",3,10,9.7],["East Fire","Fire Response","Gulshan-e-Iqbal","Available",2,4,10.5],["West Fire","Fire Response","Orangi Town","Standby",2,4,12.3],["Rapid Rescue 01","Urban Rescue","Malir","On Duty",2,3,13.0],["Rapid Rescue 02","Urban Rescue","Clifton","Available",2,3,11.3],["Water Rescue 01","Water Rescue","Clifton","Standby",2,2,9.0],["Hazmat Unit 01","Hazmat Response","Korangi","Available",2,2,13.0],["Night Medical","Medical Response","PECHS","On Duty",2,4,8.8]],"veh":[["AMB-KHI-01","Ambulance","Available","Gulshan-e-Iqbal",10],["AMB-KHI-02","Ambulance","Dispatched","North Nazimabad",8],["AMB-KHI-03","Ambulance","Available","Clifton",7],["AMB-KHI-04","Ambulance","Available","Korangi",4],["AMB-KHI-05","Ambulance","Maintenance","Central Workshop",0],["FIR-KHI-01","Fire Truck","Available","Central Fire Station",4],["FIR-KHI-02","Fire Truck","Dispatched","Gulshan-e-Iqbal",4],["FIR-KHI-03","Fire Truck","Available","North Karachi",0],["POL-KHI-01","Police Vehicle","Available","Saddar",3],["POL-KHI-02","Police Vehicle","Dispatched","Korangi",2],["RSQ-KHI-01","Rescue Vehicle","Available","Malir",4],["RSQ-KHI-02","Rescue Vehicle","Available","Clifton",4]]};
+const $=s=>document.querySelector(s),I=D.inc,P=['Critical','High','Medium','Low'];
+const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10:0;
+const cnt=(a,f)=>a.reduce((o,x)=>{const k=f(x);o[k]=(o[k]||0)+1;return o},{});
+const bars=(o,max)=>Object.entries(o).map(([k,v])=>`<div class="bar"><span>${k}</span><i style="width:${v/max*100}%"></i><b>${v}</b></div>`).join('');
+const kpi=(l,v)=>`<div class="card kpi"><small>${l}</small><b>${v}</b></div>`;
+const tn=i=>i<0?'–':D.teams[i][0],hn=i=>i<0?'–':D.hos[i][0].replace(/ \(.*/,'');
+const pages={
+overview(){
+ const byT=cnt(I,r=>D.types[r[1]]),byM=cnt(I,r=>r[2].slice(0,7)),byP=cnt(I,r=>r[4]);
+ const sorted=Object.fromEntries(Object.entries(byT).sort((a,b)=>b[1]-a[1])),pr=Object.fromEntries(P.map(p=>[p,byP[p]||0]));
+ return `<h2>Overview</h2><div class="grid">${kpi('Total incidents',I.length)}${kpi('Avg response (report to arrival)',avg(I.map(r=>r[6]))+' min')}${kpi('Critical incidents',byP.Critical||0)}${kpi('Hospital admissions',D.hos.reduce((s,h)=>s+h[4],0))}</div>
+ <div class="grid"><div class="card"><h3>Incidents by type</h3>${bars(sorted,Math.max(...Object.values(sorted)))}</div>
+ <div class="card"><h3>Incidents by priority</h3>${bars(pr,Math.max(...Object.values(pr)))}</div>
+ <div class="card"><h3>Incidents per month</h3>${bars(byM,Math.max(...Object.values(byM)))}</div></div>`},
+incidents(){
+ setTimeout(()=>{const d=()=>{const t=$('#ft').value,p=$('#fp').value,q=$('#fq').value.toLowerCase();
+  const rows=I.filter(r=>(!t||D.types[r[1]]==t)&&(!p||r[4]==p)&&(!q||(r[3]+tn(r[5])+hn(r[8])).toLowerCase().includes(q)));
+  $('#tb').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[2]}</td><td>${D.types[r[1]]}</td><td>${r[3]}</td><td><span class="bd ${r[4]}">${r[4]}</span></td><td>${tn(r[5])}</td><td>${r[6]}</td><td>${r[7]}</td><td>${hn(r[8])}</td></tr>`).join('')||'<tr><td colspan="9">No matches</td></tr>';
+  $('#ct').textContent=rows.length+' of '+I.length+' incidents'};
+  ['#ft','#fp','#fq'].forEach(s=>$(s).addEventListener('input',d));d()});
+ return `<h2>Incidents</h2><div class="ctl"><select id="ft"><option value="">All types</option>${D.types.map(t=>`<option>${t}</option>`).join('')}</select><select id="fp"><option value="">All priorities</option>${P.map(p=>`<option>${p}</option>`).join('')}</select><input id="fq" placeholder="Search location, team, hospital"><span class="mut" id="ct"></span></div>
+ <div class="card wrap"><table><thead><tr><th>ID</th><th>Reported</th><th>Type</th><th>Location</th><th>Priority</th><th>Team</th><th>Response min</th><th>Resolved min</th><th>Hospital</th></tr></thead><tbody id="tb"></tbody></table></div>`},
+hospitals(){
+ return `<h2>Hospitals</h2><div class="grid">${D.hos.map(h=>{const o=Math.round((h[2]-h[3])/h[2]*100);return `<div class="card"><h3>${h[0]}</h3><span class="mut">Trauma ${h[1]} · capacity ${h[2]}</span><div class="occ"><i style="width:${o}%"></i></div>
+ <div>${o}% occupied · ${h[3]} beds free</div><div class="mut">${h[4]} admissions · avg stay ${h[5]==null?'n/a':h[5]+' h'}</div></div>`}).join('')}</div>`},
+fleet(){
+ const mx=Math.max(...D.veh.map(v=>v[4]));
+ return `<h2>Fleet &amp; Teams</h2><div class="card wrap" style="margin-bottom:14px"><h3>Response teams</h3><table><thead><tr><th>Team</th><th>Type</th><th>Base</th><th>Status</th><th>Members</th><th>Dispatches</th><th>Avg travel min</th></tr></thead><tbody>${D.teams.map(t=>`<tr>${t.map(x=>`<td>${x??'–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <div class="card"><h3>Vehicle utilisation (times dispatched)</h3>${D.veh.map(v=>`<div class="bar" style="grid-template-columns:170px 1fr 32px"><span>${v[0]} <small class="mut">${v[2]}</small></span><i style="width:${v[4]/mx*100}%"></i><b>${v[4]}</b></div>`).join('')}</div>`}};
+function route(){const p=(location.hash||'#overview').slice(1),k=pages[p]?p:'overview';
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+k));
+ $('#app').innerHTML=pages[k]();scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+</script></body></html>
